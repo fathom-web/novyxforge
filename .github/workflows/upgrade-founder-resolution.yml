@@ -1,0 +1,27 @@
+name: Upgrade founder resolution
+on:
+  push:
+    paths:
+      - '.github/workflows/upgrade-founder-resolution.yml'
+permissions:
+  contents: write
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl --fail --location --silent --show-error 'https://media.canva.com/v2/image-resize/format:PNG/height:1254/quality:100/uri:ifs%3A%2F%2FM%2F7ce08955-d113-4db6-b885-78ac42afbecb/watermark:F/width:1254?csig=AAAAAAAAAAAAAAAAAAAAABObb0Zge1HJ7ZBVlIZ8m60x79Nj08PWTcHQnnxjQk_9&exp=1796605977&osig=AAAAAAAAAAAAAAAAAAAAAFVLz_D0biHTqMXiZGxnEIGM4zUQ6Ye47msGXe1Bektr&signer=media-rpc&token=AAIAAU0AJDdjZTA4OTU1LWQxMTMtNGRiNi1iODg1LTc4YWM0MmFmYmVjYgAAAAABok4Poajqae7_LDhIlGV8XnmepdY-Paqh28ClkxCX51u-s9CgZg&x-canva-quality=thumbnail' -o /tmp/founder.png
+          python -m pip install Pillow
+          python - <<'PY'
+          from PIL import Image
+          im=Image.open('/tmp/founder.png')
+          assert im.width >= 1000 and im.height >= 1000, im.size
+          im.convert('RGB').save('assets/rob-Vlietstra.jpg', quality=94, subsampling=0)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/rob-Vlietstra.jpg
+          git rm .github/workflows/upgrade-founder-resolution.yml
+          git commit -m "Upgrade founder portrait to high resolution"
+          git push
