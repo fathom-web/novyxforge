@@ -617,6 +617,67 @@
 <script src="./forge-visitor-counter.js?v=1" defer></script>
 <script src="./forge-content.js?v=4" defer></script>
 <script src="./forge-v4.js?v=4" defer></script>
+<style>
+/* Novyx | orbital map */
+#home .v311-cosmos {
+  background-image:
+    radial-gradient(ellipse 32% 42% at 50% 42%,color-mix(in srgb,var(--nf-light,#65deff) 19%,transparent),transparent 80%),
+    radial-gradient(ellipse 36% 49% at 0% 61%,#145d782e,transparent),
+    radial-gradient(ellipse 30% 54% at 95% 29%,#7442ae29,transparent),
+    radial-gradient(circle at 18% 15%,#ccf1ff99 0 1px,transparent 1.6px),
+    radial-gradient(circle at 81% 23%,#badef88c 0 1px,transparent 1.7px),
+    radial-gradient(circle at 66% 67%,#daf1fd85 0 1px,transparent 1.7px);
+}
+.nf-routes {position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;fill:none;overflow:visible}
+.nf-track {opacity:.32;stroke-width:1}
+.nf-pulse {opacity:.72;stroke-width:2;stroke-linecap:round;stroke-dasharray:4 96;animation:nf-flow 6s linear infinite}
+.nf-routes g:nth-child(2n) .nf-pulse {animation-delay:-2s}
+.nf-routes g:nth-child(3n) .nf-pulse {animation-delay:-4s}
+.nf-current .nf-track {opacity:1;stroke-width:2;filter:drop-shadow(0 0 5px var(--nf-light))}
+.nf-current .nf-pulse {stroke:white;stroke-width:3;stroke-dasharray:8 42}
+@keyframes nf-flow {to{stroke-dashoffset:-100}}
+@media(min-width:761px){
+  #home .universe:has(.nf-routes) .universe-network {display:none}
+}
+#home .universe .sphere-link .sphere-caption:before {color:var(--nf-accent);letter-spacing:.18em}
+#home .sphere-link:is(:hover,:focus-visible) .orb-shell {box-shadow:inset 0 0 22px color-mix(in srgb,var(--nf-accent) 35%,transparent),0 0 38px color-mix(in srgb,var(--nf-accent) 32%,transparent)}
+#home .sphere-link:focus-visible {outline:2px solid var(--nf-accent);outline-offset:3px}
+#home #portal-preview {border-color:color-mix(in srgb,var(--world-accent) 42%,transparent);background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--world-accent) 12%,transparent),transparent 75%)}
+.nf-mark {stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#world-atlas .v4-atlas-layout {border-radius:16px;background:linear-gradient(125deg,#0b1929ed,#050d18ed)}
+#world-atlas .v4-world-list button {border-radius:9px;min-height:84px}
+.v4-world-list .nf-mark {width:38px;height:38px;flex:none;color:var(--world-accent)}
+#world-atlas button[data-atlas-world]:is([aria-pressed=true],:hover,:focus-visible) {
+  border-color:color-mix(in srgb,var(--world-accent) 40%,transparent);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--world-accent) 15%,transparent),transparent);
+}
+#world-atlas button[aria-pressed=true] {box-shadow:inset 3px 0 var(--world-accent)}
+#world-atlas button[aria-pressed=true] small,#atlas-detail .v4-kicker {color:var(--world-accent)}
+#atlas-detail {background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--world-accent) 13%,transparent),transparent 62%)}
+.nf-relief {display:block;width:100%;max-height:142px;margin:0 auto 24px;color:var(--world-accent);stroke:currentColor;stroke-width:.85;fill:none;mask-image:linear-gradient(90deg,transparent,#000 15% 85%,transparent)}
+#atlas-detail .v4-atlas-actions a:first-child {background:var(--world-accent);color:#06101b;font-weight:700;border-radius:6px}
+#atlas-detail .v4-atlas-actions a:hover {text-decoration:underline;text-underline-offset:4px}
+#projects .project-number .nf-mark {width:26px;height:26px;vertical-align:middle;margin-right:10px;color:var(--nf-accent)}
+#projects .project:is(:hover,:focus-visible) {border-color:var(--nf-accent);box-shadow:0 12px 45px color-mix(in srgb,var(--nf-accent) 12%,transparent)}
+@media(max-width:760px){
+  .nf-routes {display:none}
+  #home .universe a.sphere-link[class] {
+    background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--nf-accent) 13%,transparent),transparent 70%),linear-gradient(0deg,#071421bb,transparent)!important;
+    border-radius:14px;box-shadow:inset 0 -1px color-mix(in srgb,var(--nf-accent) 45%,transparent)
+  }
+  #home .universe a.sphere-link .sphere-description {font-size:10px!important;letter-spacing:.02em!important}
+  #world-atlas .v4-world-list button {min-height:72px;gap:7px;padding:8px}
+  .v4-world-list .nf-mark {width:26px;height:26px}
+  .v4-world-list button>span:last-child {display:none}
+  #atlas-detail {padding:20px}
+  .nf-relief {margin-bottom:16px}
+}
+@media(max-width:540px){
+  #world-atlas .v4-world-list {grid-template-columns:1fr}
+  #world-atlas .v4-world-list button {min-height:54px;padding:6px 12px;gap:14px}
+}
+@media(prefers-reduced-motion:reduce){.nf-pulse{animation:none}}
+</style>
 </head>
 <body>
   <div class="site-progress" aria-hidden="true"></div><div class="ambient-mesh" aria-hidden="true"></div><div class="noise" aria-hidden="true"></div><div class="sky" aria-hidden="true"></div>
@@ -1378,5 +1439,118 @@
     </div>
   </dialog>
   <span id="novyx-world-status" role="status" aria-live="polite" aria-atomic="true"></span>
+<script>
+// The same six hand-drawn marks identify portals, atlas entries and showcases.
+(() => {
+  const stage = document.querySelector('#home .universe');
+  const atlas = document.querySelector('#atlas-detail');
+  if (!stage || !atlas) return;
+  const marks = {
+    footballforge: 'M6 11H58V53H6Z M32 11V53 M6 22H16V42H6 M58 22H48V42H58 M32 24A8 8 0 1 0 32 40A8 8 0 1 0 32 24 M23 17L26 20M26 17L23 20M39 44L42 47M42 44L39 47',
+    studyforge: 'M32 20Q20 11 6 14V47Q20 44 32 53Q44 44 58 47V14Q44 11 32 20V53 M13 22L24 25M13 30L24 33M13 38L24 41 M39 38L44 28L51 32L54 21 M44 26V30',
+    'fascination-files': 'M3 32Q32 -3 61 32Q32 67 3 32Z M32 19A13 13 0 1 0 32 45A13 13 0 1 0 32 19 M32 23Q33 31 40 32Q33 33 32 41Q31 33 24 32Q31 31 32 23Z M32 4V10M32 54V60M13 10L17 15M51 10L47 15',
+    safeforge: 'M6 12H22V22H6Z M42 12H58V22H42Z M24 42H40V52H24Z M14 22V32H50V22M32 32V42 M4 42H15V52H4Z M49 42H60V52H49Z M9 42V32H14M50 32H55V42',
+    'wow-lifeforge': 'M8 54V19H13V25H19V19H24V31H40V19H45V25H51V19H56V54Z M24 25V16L32 5L40 16V25M32 18V24 M25 54V46Q25 40 32 37Q39 40 39 46V54 M16 35V41M48 35V41',
+    'wildrift-counter': 'M32 4L60 32L32 60L4 32Z M32 22L42 32L32 42L22 32Z M13 31L31 13M33 51L51 33 M20 39L25 44M39 20L44 25 M30 32H34'
+  };
+  const make = (name, attrs) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg',name);
+    for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+    return el;
+  };
+  function emblem(id) {
+    const svg = make('svg',{viewBox:'0 0 64 64',class:'nf-mark','aria-hidden':'true'});
+    svg.append(make('path',{d:marks[id]}));
+    return svg;
+  }
+  const buttons = [...document.querySelectorAll('[data-atlas-world]')];
+  const colors = new Map();
+  for (const b of buttons) {
+    const id = b.dataset.atlasWorld;
+    if (!marks[id]) continue;
+    colors.set(id,b.style.getPropertyValue('--world-accent'));
+    b.querySelector('.v4-world-dot')?.replaceWith(emblem(id));
+  }
+  const idOf = link => new URL(link.href).searchParams.get('project');
+  for (const card of document.querySelectorAll('#projects a.project')) {
+    const id = idOf(card);
+    if (!colors.has(id)) continue;
+    card.style.setProperty('--nf-accent',colors.get(id));
+    card.querySelector('.project-number')?.prepend(emblem(id));
+  }
+  // Give each world a distinct contour pattern.
+  function relief() {
+    const id = buttons.find(b => b.getAttribute('aria-pressed')==='true')?.dataset.atlasWorld;
+    if (!colors.has(id) || atlas.querySelector('.nf-relief')) return;
+    atlas.style.setProperty('--world-accent',colors.get(id));
+    const art = make('svg',{class:'nf-relief',viewBox:'0 0 480 126','aria-hidden':'true'});
+    const seed = Object.keys(marks).indexOf(id)+1;
+    for (let j=0;j<20;j++) {
+      let d='';
+      for(let x=0;x<=480;x+=2) {
+        const wave = Math.sin(x/39+seed+j/14)*22+Math.cos(x/17+seed*3-j/19)*10;
+        const y = 34+j*3.4+wave*Math.min(1,Math.abs(x-240)/95);
+        d+=(x?'L':'M')+x+' '+y.toFixed(1);
+      }
+      art.append(make('path',{d,opacity:.18+.025*j}));
+    }
+    for(const r of [47,54,60]) art.append(make('circle',{cx:240,cy:63,r,fill:r===47?'#06111c':'none','stroke-dasharray':r===54?'1 4':'none',opacity:r===60 ? .3 : 1}));
+    const icon=emblem(id);
+    for(const [k,v] of Object.entries({x:208,y:31,width:64,height:64})) icon.setAttribute(k,v);
+    art.append(icon);
+    atlas.prepend(art);
+  }
+  relief();
+  new MutationObserver(relief).observe(atlas,{childList:true});
+  // Measure the real portal positions so the routes follow responsive layouts.
+  const routes = make('svg',{class:'nf-routes','aria-hidden':'true'});
+  stage.append(routes);
+  const links = [...stage.querySelectorAll('.sphere-link')];
+  const hub = stage.querySelector('#forge-reactor-trigger');
+  const desktop = matchMedia('(min-width:761px)');
+  const paths = links.map(link=>{
+    const tint=colors.get(idOf(link)) || '#acecff';
+    link.style.setProperty('--nf-accent',tint);
+    const group = make('g',{stroke:tint});
+    const line = make('path',{class:'nf-track'});
+    const pulse = make('path',{class:'nf-pulse',pathLength:100});
+    group.append(line,pulse);
+    routes.append(group);
+    const activate=()=>{
+      stage.style.setProperty('--nf-light',tint);
+      for(const g of routes.children) g.classList.toggle('nf-current',g===group);
+    };
+    link.addEventListener('pointerenter',activate);
+    link.addEventListener('focus',activate);
+    return {link,line,pulse};
+  });
+  const reset=()=>{
+    if(stage.matches(':focus-within') && stage.querySelector('.sphere-link:focus')) return;
+    stage.style.removeProperty('--nf-light');
+    for(const g of routes.children) g.classList.remove('nf-current');
+  };
+  stage.addEventListener('pointerleave',reset);
+  stage.addEventListener('focusout',()=>queueMicrotask(reset));
+  function draw(){
+    if(!desktop.matches || !hub) return;
+    const box=stage.getBoundingClientRect();
+    const center=el=>{
+      const r=el.getBoundingClientRect();
+      return [r.left+r.width/2-box.left,r.top+r.height/2-box.top];
+    };
+    const [x,y]=center(hub);
+    for(const {link,line,pulse} of paths){
+      const [a,b]=center(link.querySelector('.orb') || link);
+      const d='M'+x+' '+y+' C'+(x+(a-x)*.82)+' '+y+' '+(x+(a-x)*.32)+' '+b+' '+a+' '+b;
+      for(const path of [line,pulse]) path.setAttribute('d',d);
+    }
+  }
+  draw();
+  const resize=new ResizeObserver(draw);
+  resize.observe(stage);
+  links.forEach(link=>resize.observe(link));
+  desktop.addEventListener('change',draw);
+})();
+</script>
 </body>
 </html>
