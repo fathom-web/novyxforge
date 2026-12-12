@@ -677,6 +677,56 @@
   #world-atlas .v4-world-list button {min-height:54px;padding:6px 12px;gap:14px}
 }
 @media(prefers-reduced-motion:reduce){.nf-pulse{animation:none}}
+#home .nf-peek,.nf-lens button {
+  appearance:none;cursor:pointer;background:#091523;color:#f5fbff;border:1px solid #ffffff38;
+  min-height:44px;min-width:44px;border-radius:50%;font:500 22px/1 Outfit,sans-serif;
+  display:grid;place-items:center;padding:0
+}
+#home .nf-peek {
+  position:absolute;z-index:9;transform:translate(-50%,-50%);background:transparent;
+  border:none;color:var(--tone);width:44px;height:44px
+}
+.nf-peek span {
+  width:32px;height:32px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;
+  background:#061322;box-shadow:0 0 0 4px #041021aa,0 0 18px color-mix(in srgb,currentColor 40%,transparent)
+}
+#home .nf-peek:is(:hover,:focus-visible) span,.nf-lens button:is(:hover,:focus-visible,[aria-pressed=true]){
+  background:var(--tone);color:#06101e;border-color:var(--tone)
+}
+#home .nf-peek:focus-visible,.nf-lens :focus-visible {outline:2px solid white;outline-offset:3px}
+.nf-glint {position:absolute;inset:2%;border-radius:50%;pointer-events:none;z-index:8;opacity:0;
+  background:radial-gradient(circle at var(--x,50%) var(--y,50%),#fff9,transparent 11%,transparent 23%,#ffffff15 25%,transparent 26%);
+  mix-blend-mode:screen;transition:opacity .2s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  html:not(.v4-motion-paused) .sphere-link:hover .nf-glint {opacity:.72}
+  html:not(.v4-motion-paused) .sphere-link:hover .orb {rotate:var(--tilt,0deg)}
+}
+.nf-lens {
+  color-scheme:dark;box-sizing:border-box;width:min(460px,94vw);max-width:94vw;max-height:92dvh;
+  overflow:auto;overscroll-behavior:contain;color:#f2f8ff;padding:clamp(16px,4vw,28px);border-radius:24px;
+  border:1px solid color-mix(in srgb,var(--tone) 45%,#102136);
+  background:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--tone) 20%,transparent),transparent 52%),#060e1a;
+  box-shadow:0 30px 100px #000b;font:400 15px/1.5 'DM Sans',sans-serif;text-align:center
+}
+.nf-lens::backdrop {background:#010610d9;backdrop-filter:blur(7px)}
+html:has(.nf-lens[open]) {overflow:hidden}
+.nf-lens header,.nf-lens .nf-dial,.nf-lens footer,.nf-lens .nf-choices {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nf-lens header {font:600 11px/1.5 monospace;letter-spacing:.13em;text-align:left;color:var(--tone)}
+.nf-lens .nf-dial {touch-action:pan-y pinch-zoom;padding:0 3%}
+.nf-dial .nf-mark {width:clamp(96px,17vh,150px);aspect-ratio:1;padding:20px;stroke-width:1.55;color:var(--tone);border-radius:50%;
+ background:radial-gradient(circle,#051020 58%,transparent 60%),repeating-conic-gradient(currentColor 0deg 1deg,transparent 1deg 9deg);
+ box-shadow:0 0 36px color-mix(in srgb,var(--tone) 25%,transparent),inset 0 0 16px #041022}
+.nf-lens h2 {margin:14px 0 4px;font:600 clamp(24px,6vw,32px)/1.15 Outfit,sans-serif;letter-spacing:-.03em}
+.nf-lens p {margin:10px 0 16px;color:#c4d2e5;text-wrap:pretty}
+.nf-lens .nf-choices button {border-radius:9px;font:600 13px/1.3 'DM Sans',sans-serif;flex:1;padding:6px;overflow-wrap:anywhere;align-self:stretch}
+.nf-lens .nf-copy {text-align:left;font-size:14px;min-height:6em;padding:0 4px}
+.nf-lens footer {border-top:1px solid #ffffff24;padding-top:16px;flex-wrap:wrap}
+.nf-lens footer a {display:grid;place-items:center;flex:1 1 124px;padding:11px 6px;border-radius:10px;border:1px solid var(--tone);color:var(--tone);font-weight:700}
+.nf-lens footer a:first-child {background:var(--tone);color:#051020}
+.nf-lens footer a:hover {text-decoration:underline}
+.nf-lens .nf-hint {display:none;color:#b1c6de;margin-top:8px;font-size:12px}
+@media(pointer:coarse){.nf-lens .nf-hint{display:block}}
+.nf-lens .nf-dial svg {user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -1550,6 +1600,139 @@
   resize.observe(stage);
   links.forEach(link=>resize.observe(link));
   desktop.addEventListener('change',draw);
+  // Optional previews leave the native project links and shortcuts intact.
+  async function enableLens(){
+    if(typeof HTMLDialogElement==='undefined') return;
+    const [catalog,stories]=await Promise.all(['projects.json','world-content.json'].map(async url=>{
+      const response=await fetch(url);
+      if(!response.ok) throw Error(url);
+      return response.json();
+    }));
+    const worlds=links.map(link=>catalog.projects.find(p=>p.id===idOf(link)));
+    if(worlds.some(p=>!p || !marks[p.id] || !stories.projects[p.id]?.capabilities?.length)) return;
+    const lens=document.createElement('dialog');
+    lens.className='nf-lens';
+    lens.setAttribute('aria-labelledby','nf-title');
+    lens.innerHTML=`
+      <header><span></span><button type="button" aria-label="Close preview" autofocus>×</button></header>
+      <div class="nf-dial">
+        <button type="button" aria-label="Previous world">←</button>
+        <span aria-hidden="true"></span>
+        <button type="button" aria-label="Next world">→</button>
+      </div>
+      <small class="nf-hint">Swipe the symbol to change worlds</small>
+      <h2 id="nf-title" aria-live="polite"></h2>
+      <p class="nf-question"></p>
+      <div class="nf-choices" role="group" aria-label="Explore features"></div>
+      <p class="nf-copy" aria-live="polite"></p>
+      <footer><a>Enter world ↗</a><a></a></footer>`;
+    document.body.append(lens);
+    const get=selector=>lens.querySelector(selector);
+    const dial=get('.nf-dial'), choices=get('.nf-choices');
+    let index=0;
+    function select(i){
+      index=(i+worlds.length)%worlds.length;
+      const p=worlds[index], story=stories.projects[p.id];
+      lens.style.setProperty('--tone',p.accent);
+      get('header span').textContent='0'+(index+1)+' / 0'+worlds.length+'   ·   '+p.world.weather.title.toUpperCase();
+      get('.nf-dial span').replaceChildren(emblem(p.id));
+      get('h2').textContent=p.name;
+      get('.nf-question').textContent=story.question;
+      const showFeature=n=>{
+        Array.from(choices.children).forEach((el,k)=>el.setAttribute('aria-pressed',String(n===k)));
+        get('.nf-copy').textContent=story.capabilities[n][1];
+      };
+      choices.replaceChildren(...story.capabilities.map(([title],n)=>{
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.textContent=title;
+        btn.onclick=()=>showFeature(n);
+        return btn;
+      }));
+      showFeature(0);
+      const url='./world-'+p.id+'.html';
+      get('footer a').href=url;
+      const extra=get('footer a:last-child');
+      extra.href=url+(p.showcase?.demo?'#try-demo':'#engineering');
+      extra.textContent=p.showcase?.demo?'Try demo ↗':'Behind the scenes ↗';
+    }
+    get('header button').onclick=()=>lens.close();
+    get('.nf-dial button').onclick=()=>select(index-1);
+    get('.nf-dial button:last-child').onclick=()=>select(index+1);
+    lens.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();
+      const direction=e.key==='ArrowRight'?1:-1;
+      if(choices.contains(e.target)){
+        const n=Array.from(choices.children).indexOf(e.target);
+        const next=choices.children[(n+direction+choices.children.length)%choices.children.length];
+        next.focus();next.click();
+      }else select(index+direction);
+    });
+    lens.addEventListener('click',e=>{
+      if(e.target.closest('a'))lens.close();
+      if(e.target!==lens)return;
+      const r=lens.getBoundingClientRect();
+      if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)lens.close();
+    });
+    let start;
+    dial.addEventListener('pointerdown',e=>{
+      start=null;
+      if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
+      dial.setPointerCapture(e.pointerId);
+      start={x:e.clientX,y:e.clientY,id:e.pointerId};
+    });
+    dial.addEventListener('pointercancel',()=>start=null);
+    dial.addEventListener('pointerup',e=>{
+      if(!start||start.id!==e.pointerId)return;
+      const dx=e.clientX-start.x,dy=e.clientY-start.y;
+      start=null;
+      if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)select(index+(dx<0?1:-1));
+    });
+    const controls=links.map((link,i)=>{
+      const orb=link.querySelector('.orb');
+      const peek=document.createElement('button');
+      peek.type='button';
+      peek.className='nf-peek';
+      peek.title='Preview '+worlds[i].name;
+      peek.setAttribute('aria-label',peek.title);
+      peek.setAttribute('aria-haspopup','dialog');
+      peek.style.setProperty('--tone',worlds[i].accent);
+      peek.innerHTML='<span aria-hidden="true">+</span>';
+      peek.onclick=()=>{
+        select(i);
+        lens.showModal();
+        lens.scrollTop=0;
+      };
+      link.after(peek);
+      const glint=document.createElement('span');
+      glint.className='nf-glint';
+      orb.append(glint);
+      orb.addEventListener('pointermove',e=>{
+        if(e.pointerType==='touch'||document.documentElement.classList.contains('v4-motion-paused'))return;
+        const r=orb.getBoundingClientRect();
+        const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+        glint.style.setProperty('--x',100*x+'%');
+        glint.style.setProperty('--y',100*y+'%');
+        orb.style.setProperty('--tilt',(x-.5)*12+'deg');
+      },{passive:true});
+      orb.addEventListener('pointerleave',()=>orb.style.removeProperty('--tilt'));
+      return {link,orb,peek};
+    });
+    function align(){
+      for(const {link,orb,peek} of controls){
+        const right=link.classList.contains('right')||link.classList.contains('fourth')||link.classList.contains('sixth');
+        peek.style.left=(link.offsetLeft+orb.offsetLeft+orb.offsetWidth*(right ? .14 : .86))+'px';
+        peek.style.top=(link.offsetTop+orb.offsetTop+orb.offsetHeight*.83)+'px';
+      }
+    }
+    const observer=new ResizeObserver(align);
+    observer.observe(stage);
+    controls.forEach(({link,orb})=>{observer.observe(link);observer.observe(orb)});
+    document.fonts.ready.then(align);
+    align();
+  }
+  enableLens().catch(error=>console.warn('Sphere previews unavailable',error));
 })();
 </script>
 </body>
